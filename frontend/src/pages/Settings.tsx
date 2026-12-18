@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Save, Check } from 'lucide-react';
 import type { AppSettings } from '../types';
 
@@ -10,6 +10,10 @@ interface SettingsProps {
 export const Settings: React.FC<SettingsProps> = ({ settings, onSaveSettings }) => {
   const [form, setForm] = useState<AppSettings>(settings);
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    setForm(settings);
+  }, [settings]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
