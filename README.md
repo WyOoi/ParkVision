@@ -1,92 +1,77 @@
 # ParkVision
 
-**ParkVision** is a web-based parking occupancy monitoring application built as a frontend prototype for the **BERR4723 Digital Image Processing** course at **Universiti Teknikal Malaysia Melaka (UTeM)**.
+**ParkVision** is a web-based parking occupancy monitoring application built for the **BERR4723 Digital Image Processing** course at **Universiti Teknikal Malaysia Melaka (UTeM)**.
 
-> **Prototype Status:** This repository contains the React + TypeScript frontend interface. Occupancy classifications and intermediate pipeline previews currently run in **simulated frontend mode** (deterministic bay simulation and HTML5 canvas approximations) and are structured to connect to a Python **Flask + OpenCV** backend later.
+> **Prototype Status:** The React + TypeScript frontend is implemented with simulated occupancy detection and HTML5 canvas stage previews. The `backend/` directory provides the modular Flask + OpenCV skeleton for team members to implement.
 
-## Features
+## Modes
 
-- **Overview Dashboard** (`src/pages/Overview.tsx`)
-  - Total, occupied, and available parking space counts with occupancy percentage.
-  - Latest analysed parking lot preview with bay overlays and Chart.js occupancy distribution.
-  - Recent image-processing activity log (clearly labelled as demonstration/simulated data).
-- **Parking Monitor** (`src/pages/ParkingMonitor.tsx`)
-  - Upload parking-area images (`JPG`, `JPEG`, `PNG`) via file picker or drag-and-drop with size/format validation, or load a built-in sample parking lot scene.
-  - Interactive bay overlays (`P01`–`P12`) highlighting **occupied** bays in muted red (`#D9534F`) and **available** bays in green (`#2E8B57`).
-  - Clickable bay inspector showing simulated foreground ratio, edge density, and normalized ROI coordinates.
-- **Image Processing Pipeline** (`src/pages/ImageProcessing.tsx`)
-  - Interactive 10-stage Digital Image Processing walkthrough:
-    1. Original Image
-    2. Grayscale Conversion
-    3. Gaussian Smoothing
-    4. CLAHE Contrast Enhancement
-    5. Canny Edge Detection
-    6. Parking Region of Interest (ROI)
-    7. Thresholding
-    8. Morphological Operations
-    9. Feature Extraction
-    10. Occupancy Classification
-  - Side-by-side comparison of the input image against frontend canvas stage approximations, with planned OpenCV function references.
-- **Analysis & Reports** (`src/pages/Reports.tsx`)
-  - Hourly occupancy trend and occupied-vs-available Chart.js visualisations.
-  - Placeholder evaluation metrics (`Accuracy`, `Precision`, `Recall`, `F1-Score`) marked as **Pending Evaluation** until tested against a labelled dataset.
-  - Searchable historical analysis log and **Export Report (CSV)** download.
-- **Settings & Faculty Zone Selector** (`src/pages/Settings.tsx`, `src/components/Header.tsx`)
-  - Quick faculty parking zone switcher in the header (UTeM faculties: FTMK, FKE, FKEKK, FKM, FKP, FPTT, FTKM).
-  - Configurable parking space count, bay label prefix, ROI coordinate format schema, upload limits, and Flask/OpenCV endpoint URL.
-
-## Tech Stack
-
-- **Framework:** React 19 + TypeScript + Vite
-- **Styling:** Tailwind CSS v4
-- **Icons:** Lucide React
-- **Charts:** Chart.js + `react-chartjs-2`
+- **Guest Mode (Default Landing View)**
+  - Opens directly without logging in.
+  - Lists campus parking areas (`Parking A` – `Parking G` across UTeM faculties).
+  - Clicking a parking area opens a side panel showing available/occupied bay counts, occupancy percentage, annotated bay map, and bay-by-bay status.
+  - Automatically updates when an administrator processes a new parking image in Admin Mode.
+- **Admin Mode**
+  - **Overview:** Occupancy KPIs, latest analysed parking image, Chart.js distribution, and activity log.
+  - **Parking Monitor:** Upload `JPG`/`JPEG`/`PNG` images, run simulated occupancy detection, inspect bay ROIs (`P01`–`P12`), and sync results to Guest Mode.
+  - **Image Processing:** 10-stage DIP pipeline walkthrough with side-by-side canvas approximations.
+  - **Analysis & Reports:** Occupancy charts, pending evaluation metric placeholders, historical log, and CSV export.
+  - **Settings:** Faculty parking zone configuration, ROI schema, upload limits, and Flask/OpenCV endpoint settings.
 
 ## Project Structure
 
 ```text
-src/
-├── components/
-│   ├── Header.tsx
-│   ├── OccupancyChart.tsx
-│   ├── ParkingImageViewer.tsx
-│   ├── ProcessingStep.tsx
-│   ├── Sidebar.tsx
-│   └── StatCard.tsx
-├── data/
-│   └── demoData.ts
-├── layouts/
-│   └── DashboardLayout.tsx
-├── pages/
-│   ├── ImageProcessing.tsx
-│   ├── Overview.tsx
-│   ├── ParkingMonitor.tsx
-│   ├── Reports.tsx
-│   └── Settings.tsx
-├── services/
-│   └── dipPipeline.ts
-├── types/
-│   └── index.ts
-├── utils/
-│   └── sampleLotImage.ts
-├── App.tsx
-├── index.css
-└── main.tsx
+ParkVision/
+├── backend/
+│   ├── app.py
+│   ├── config.py
+│   ├── requirements.txt
+│   ├── image_processing/
+│   │   ├── __init__.py
+│   │   ├── preprocessing.py        # Member 1
+│   │   ├── image_utils.py          # Member 1
+│   │   ├── edge_detection.py       # Member 2
+│   │   ├── parking_roi.py          # Member 2
+│   │   ├── segmentation.py         # Member 3
+│   │   ├── morphology.py           # Member 3
+│   │   ├── feature_extraction.py   # Member 4
+│   │   ├── occupancy_classifier.py # Member 4
+│   │   ├── evaluation.py           # Member 4
+│   │   └── pipeline.py             # Integration
+│   ├── uploads/
+│   ├── processed/
+│   ├── dataset/
+│   │   ├── original/
+│   │   └── labelled/
+│   └── tests/
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── data/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── types/
+│   │   ├── utils/
+│   │   └── App.tsx
+│   ├── package.json
+│   └── index.html
+├── README.md
+└── .gitignore
 ```
 
-## Getting Started
+## Getting Started (Frontend)
 
 ```bash
-# Install dependencies
+cd frontend
 npm install
-
-# Start the development server
 npm run dev
+```
 
-# Type-check and build for production
+For production build:
+```bash
+cd frontend
 npm run build
 ```
 
-## Backend Integration (Planned)
-
-The image-processing service layer in `src/services/dipPipeline.ts` includes `submitToOpenCvBackend(file, backendUrl)`, which sends uploaded images as `multipart/form-data` (`image` field) to a Flask endpoint (default `http://127.0.0.1:5000/api/process`) returning an `AnalysisResult` JSON payload.
+> **Note for Vercel Deployment:** Set **Root Directory** to `frontend` and **Framework Preset** to `Vite`.

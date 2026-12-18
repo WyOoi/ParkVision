@@ -7,41 +7,69 @@ import type {
   PipelineStage,
 } from '../types';
 
-export const FACULTY_PARKING_ZONES: { id: string; name: string; faculty: string }[] = [
+export const FACULTY_PARKING_ZONES: {
+  id: string;
+  shortCode: string;
+  name: string;
+  faculty: string;
+  cameraId: string;
+  defaultOccupiedIndices: number[];
+}[] = [
   {
     id: 'ftmk-a',
+    shortCode: 'Parking A',
     name: 'FTMK Block A — North Lot (Demo)',
     faculty: 'Fakulti Teknologi Maklumat dan Komunikasi',
+    cameraId: 'CAM-FTMK-01',
+    defaultOccupiedIndices: [0, 2, 3, 6, 8, 9, 11],
   },
   {
     id: 'fke-main',
+    shortCode: 'Parking B',
     name: 'FKE — Main Engineering Lot (Demo)',
     faculty: 'Fakulti Kejuruteraan Elektrik',
+    cameraId: 'CAM-FKE-01',
+    defaultOccupiedIndices: [0, 1, 4, 6, 7, 10],
   },
   {
     id: 'fkekk-wing',
+    shortCode: 'Parking C',
     name: 'FKEKK — Electronics Wing Lot (Demo)',
     faculty: 'Fakulti Kejuruteraan Elektronik dan Kejuruteraan Komputer',
+    cameraId: 'CAM-FKEKK-01',
+    defaultOccupiedIndices: [1, 2, 3, 5, 7, 8, 9, 11],
   },
   {
     id: 'fkm-complex',
+    shortCode: 'Parking D',
     name: 'FKM — Mechanical Complex Lot (Demo)',
     faculty: 'Fakulti Kejuruteraan Mekanikal',
+    cameraId: 'CAM-FKM-01',
+    defaultOccupiedIndices: [0, 5, 6, 11],
   },
   {
     id: 'fkp-mfg',
+    shortCode: 'Parking E',
     name: 'FKP — Manufacturing Lot (Demo)',
     faculty: 'Fakulti Kejuruteraan Pembuatan',
+    cameraId: 'CAM-FKP-01',
+    defaultOccupiedIndices: [2, 3, 4, 7, 8],
   },
   {
     id: 'fptt-mgmt',
+    shortCode: 'Parking F',
     name: 'FPTT — Technology Management Lot (Demo)',
     faculty: 'Fakulti Pengurusan Teknologi dan Teknousahawanan',
+    cameraId: 'CAM-FPTT-01',
+    defaultOccupiedIndices: [0, 1, 2, 3, 4, 5, 6, 8, 9],
   },
   {
     id: 'ftkm-tech',
+    shortCode: 'Parking G',
     name: 'FTKM — Technology Campus Lot (Demo)',
     faculty: 'Fakulti Teknologi Kejuruteraan Mekanikal dan Pembuatan',
+    cameraId: 'CAM-FTKM-01',
+    defaultOccupiedIndices: [1, 4, 7, 10],
   },
 ];
 

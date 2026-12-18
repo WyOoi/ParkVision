@@ -1,4 +1,14 @@
+export type UserMode = 'guest' | 'admin';
+
 export type PageId = 'overview' | 'monitor' | 'processing' | 'reports' | 'settings';
+
+export interface ParkingZone {
+  id: string;
+  shortCode: string;
+  name: string;
+  faculty: string;
+  cameraId: string;
+}
 
 export type ParkingBayStatus = 'available' | 'occupied';
 

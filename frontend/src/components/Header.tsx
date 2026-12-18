@@ -1,12 +1,13 @@
 import React from 'react';
-import { Bell, ChevronRight, MapPin, Menu, User } from 'lucide-react';
+import { Bell, ChevronRight, MapPin, Menu, User, Eye } from 'lucide-react';
 import { FACULTY_PARKING_ZONES } from '../data/demoData';
-import type { PageId } from '../types';
+import type { PageId, UserMode } from '../types';
 
 interface HeaderProps {
   activePage: PageId;
   siteName: string;
   onChangeSiteName: (siteName: string) => void;
+  onSwitchMode: (mode: UserMode) => void;
   onOpenMobileMenu: () => void;
 }
 
@@ -22,6 +23,7 @@ export const Header: React.FC<HeaderProps> = ({
   activePage,
   siteName,
   onChangeSiteName,
+  onSwitchMode,
   onOpenMobileMenu,
 }) => {
   const meta = PAGE_TITLES[activePage];
@@ -72,6 +74,16 @@ export const Header: React.FC<HeaderProps> = ({
             ))}
           </select>
         </div>
+
+        <button
+          type="button"
+          onClick={() => onSwitchMode('guest')}
+          className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F5F7F8] px-2.5 py-1 text-xs font-medium text-[#172B3A] hover:bg-[#E2E8F0]/60"
+          title="Switch to Guest View"
+        >
+          <Eye className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Guest View</span>
+        </button>
 
         <span className="hidden text-xs text-[#718096] sm:inline-block">{formattedDate}</span>
 
