@@ -1,14 +1,4 @@
-export type UserMode = 'guest' | 'admin';
-
-export type PageId = 'overview' | 'monitor' | 'processing' | 'reports' | 'settings';
-
-export interface ParkingZone {
-  id: string;
-  shortCode: string;
-  name: string;
-  faculty: string;
-  cameraId: string;
-}
+export type PageId = 'monitor' | 'processing' | 'reports' | 'settings';
 
 export type ParkingBayStatus = 'available' | 'occupied';
 
@@ -65,15 +55,6 @@ export interface PipelineStage {
   shortExplanation: string;
   plannedParameters: string;
   status: 'ready' | 'simulated' | 'pending_backend';
-}
-
-export interface ActivityLogItem {
-  id: string;
-  timestamp: string;
-  action: string;
-  imageName: string;
-  summary: string;
-  status: 'completed' | 'demo' | 'warning';
 }
 
 export interface HistoricalRecord {

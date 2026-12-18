@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { Sidebar } from '../components/Sidebar';
 import { Header } from '../components/Header';
-import type { PageId, UserMode } from '../types';
+import type { PageId } from '../types';
 
 interface DashboardLayoutProps {
   activePage: PageId;
   onNavigate: (page: PageId) => void;
   siteName: string;
-  onChangeSiteName: (siteName: string) => void;
-  onSwitchMode: (mode: UserMode) => void;
+  cameraId: string;
   children: React.ReactNode;
 }
 
@@ -16,8 +15,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   activePage,
   onNavigate,
   siteName,
-  onChangeSiteName,
-  onSwitchMode,
+  cameraId,
   children,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -34,8 +32,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         <Header
           activePage={activePage}
           siteName={siteName}
-          onChangeSiteName={onChangeSiteName}
-          onSwitchMode={onSwitchMode}
+          cameraId={cameraId}
           onOpenMobileMenu={() => setMobileOpen(true)}
         />
         <main className="flex-1 p-4 lg:p-6">

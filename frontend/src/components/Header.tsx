@@ -1,29 +1,25 @@
 import React from 'react';
-import { Bell, ChevronRight, MapPin, Menu, User, Eye } from 'lucide-react';
-import { FACULTY_PARKING_ZONES } from '../data/demoData';
-import type { PageId, UserMode } from '../types';
+import { ChevronRight, Menu, Camera } from 'lucide-react';
+import type { PageId } from '../types';
 
 interface HeaderProps {
   activePage: PageId;
   siteName: string;
-  onChangeSiteName: (siteName: string) => void;
-  onSwitchMode: (mode: UserMode) => void;
+  cameraId: string;
   onOpenMobileMenu: () => void;
 }
 
 const PAGE_TITLES: Record<PageId, { title: string; breadcrumb: string }> = {
-  overview: { title: 'Overview', breadcrumb: 'Dashboard' },
-  monitor: { title: 'Parking Monitor', breadcrumb: 'Live Inspection' },
+  monitor: { title: 'Parking Monitor', breadcrumb: 'Occupancy Detection' },
   processing: { title: 'Image Processing', breadcrumb: 'DIP Pipeline' },
-  reports: { title: 'Analysis & Reports', breadcrumb: 'Evaluation' },
+  reports: { title: 'Evaluation & Reports', breadcrumb: 'Metrics & Log' },
   settings: { title: 'Settings', breadcrumb: 'Configuration' },
 };
 
 export const Header: React.FC<HeaderProps> = ({
   activePage,
   siteName,
-  onChangeSiteName,
-  onSwitchMode,
+  cameraId,
   onOpenMobileMenu,
 }) => {
   const meta = PAGE_TITLES[activePage];
@@ -33,7 +29,6 @@ export const Header: React.FC<HeaderProps> = ({
     month: 'short',
     year: 'numeric',
   });
-  const hasCustomSite = !FACULTY_PARKING_ZONES.some((zone) => zone.name === siteName);
 
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#E2E8F0] bg-white px-4 lg:px-6">
@@ -58,54 +53,14 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       <div className="flex items-center gap-3 sm:gap-4">
-        <div className="hidden items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F5F7F8] px-2.5 py-1 md:flex">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#496579]" />
-          <select
-            aria-label="Select faculty parking zone"
-            value={siteName}
-            onChange={(e) => onChangeSiteName(e.target.value)}
-            className="max-w-[230px] cursor-pointer bg-transparent text-xs font-medium text-[#496579] focus:outline-none"
-          >
-            {hasCustomSite && <option value={siteName}>{siteName}</option>}
-            {FACULTY_PARKING_ZONES.map((zone) => (
-              <option key={zone.id} value={zone.name} title={zone.faculty}>
-                {zone.name}
-              </option>
-            ))}
-          </select>
+        <div className="hidden items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F5F7F8] px-2.5 py-1 text-xs text-[#496579] md:flex">
+          <Camera className="h-3.5 w-3.5 text-[#496579]" />
+          <span className="font-medium">{siteName}</span>
+          <span className="text-[#CBD5E1]">·</span>
+          <span className="font-mono text-[11px]">{cameraId}</span>
         </div>
-
-        <button
-          type="button"
-          onClick={() => onSwitchMode('guest')}
-          className="inline-flex items-center gap-1.5 rounded-md border border-[#E2E8F0] bg-[#F5F7F8] px-2.5 py-1 text-xs font-medium text-[#172B3A] hover:bg-[#E2E8F0]/60"
-          title="Switch to Guest View"
-        >
-          <Eye className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Guest View</span>
-        </button>
 
         <span className="hidden text-xs text-[#718096] sm:inline-block">{formattedDate}</span>
-
-        <button
-          type="button"
-          title="Prototype notifications: Simulated frontend mode active"
-          className="relative rounded-md border border-[#E2E8F0] p-1.5 text-[#496579] hover:bg-[#F5F7F8]"
-          aria-label="Notifications"
-        >
-          <Bell className="h-4 w-4" />
-          <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[#2F855A]" />
-        </button>
-
-        <div className="flex items-center gap-2 border-l border-[#E2E8F0] pl-3">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#172B3A] text-white">
-            <User className="h-3.5 w-3.5" />
-          </div>
-          <div className="hidden text-left sm:block">
-            <div className="text-xs font-medium leading-none text-[#263238]">Operator</div>
-            <div className="mt-0.5 text-[11px] leading-none text-[#718096]">DIP Team</div>
-          </div>
-        </div>
       </div>
     </header>
   );

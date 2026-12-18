@@ -1,22 +1,33 @@
 # ParkVision
 
-**ParkVision** is a web-based parking occupancy monitoring application built for the **BERR4723 Digital Image Processing** course at **Universiti Teknikal Malaysia Melaka (UTeM)**.
+**ParkVision** is a web-based parking occupancy monitoring prototype for the **BERR4723 Digital Image Processing** course at **Universiti Teknikal Malaysia Melaka (UTeM)**.
 
-> **Prototype Status:** The React + TypeScript frontend is implemented with simulated occupancy detection and HTML5 canvas stage previews. The `backend/` directory provides the modular Flask + OpenCV skeleton for team members to implement.
+> **Prototype Status:** The React + TypeScript frontend currently runs in simulated frontend mode (deterministic bay classification and HTML5 canvas stage previews) and is structured to connect to the Python **Flask + OpenCV** pipeline in `backend/`.
 
-## Modes
+## Core DIP Features
 
-- **Guest Mode (Default Landing View)**
-  - Opens directly without logging in.
-  - Lists campus parking areas (`Parking A` – `Parking G` across UTeM faculties).
-  - Clicking a parking area opens a side panel showing available/occupied bay counts, occupancy percentage, annotated bay map, and bay-by-bay status.
-  - Automatically updates when an administrator processes a new parking image in Admin Mode.
-- **Admin Mode**
-  - **Overview:** Occupancy KPIs, latest analysed parking image, Chart.js distribution, and activity log.
-  - **Parking Monitor:** Upload `JPG`/`JPEG`/`PNG` images, run simulated occupancy detection, inspect bay ROIs (`P01`–`P12`), and sync results to Guest Mode.
-  - **Image Processing:** 10-stage DIP pipeline walkthrough with side-by-side canvas approximations.
-  - **Analysis & Reports:** Occupancy charts, pending evaluation metric placeholders, historical log, and CSV export.
-  - **Settings:** Faculty parking zone configuration, ROI schema, upload limits, and Flask/OpenCV endpoint settings.
+- **Parking Monitor** (`frontend/src/pages/ParkingMonitor.tsx`)
+  - Upload fixed-viewpoint parking-area images (`JPG`, `JPEG`, `PNG`) with validation, or load the built-in sample scene.
+  - Annotated bay overlays (`P01`–`P12`) highlighting **occupied** bays in muted red (`#D9534F`) and **available** bays in green (`#2E8B57`).
+  - Interactive bay inspector displaying simulated foreground ratio, edge density, and ROI coordinates.
+- **Image Processing Pipeline** (`frontend/src/pages/ImageProcessing.tsx`)
+  - Interactive 10-stage DIP sequence with side-by-side comparison against the original image:
+    1. Original Image
+    2. Grayscale Conversion
+    3. Gaussian Smoothing
+    4. CLAHE Contrast Enhancement
+    5. Canny Edge Detection
+    6. Parking Region of Interest (ROI)
+    7. Thresholding
+    8. Morphological Operations
+    9. Feature Extraction
+    10. Occupancy Classification
+- **Evaluation & Reports** (`frontend/src/pages/Reports.tsx`)
+  - Occupied vs. available distribution chart.
+  - Placeholder evaluation metrics (`Accuracy`, `Precision`, `Recall`, `F1-Score`) marked as **Pending Evaluation** until tested against labelled ground-truth images.
+  - Searchable test-run log and **Export Report (CSV)** download.
+- **Settings** (`frontend/src/pages/Settings.tsx`)
+  - Fixed-viewpoint camera ID, parking bay count, ROI coordinate format schema, upload limits, and Flask/OpenCV endpoint URL.
 
 ## Project Structure
 
@@ -57,6 +68,7 @@ ParkVision/
 │   ├── package.json
 │   └── index.html
 ├── README.md
+├── vercel.json
 └── .gitignore
 ```
 
@@ -73,5 +85,3 @@ For production build:
 cd frontend
 npm run build
 ```
-
-> **Note for Vercel Deployment:** Set **Root Directory** to `frontend` and **Framework Preset** to `Vite`.

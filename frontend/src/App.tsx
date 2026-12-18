@@ -1,118 +1,55 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { DashboardLayout } from './layouts/DashboardLayout';
-import { Overview } from './pages/Overview';
 import { ParkingMonitor } from './pages/ParkingMonitor';
 import { ImageProcessing } from './pages/ImageProcessing';
 import { Reports } from './pages/Reports';
 import { Settings } from './pages/Settings';
-import { GuestPortal } from './pages/GuestPortal';
 import {
   DEFAULT_SETTINGS,
-  DEMO_ACTIVITY_LOG,
   DEMO_BAYS,
   DEMO_HISTORICAL_RECORDS,
-  FACULTY_PARKING_ZONES,
 } from './data/demoData';
 import { generateSampleParkingLotDataUrl } from './utils/sampleLotImage';
 import { runSimulatedParkingAnalysis } from './services/dipPipeline';
 import type {
-  ActivityLogItem,
   AnalysisResult,
   AppSettings,
   HistoricalRecord,
   PageId,
-  ParkingBay,
   ProcessingStatus,
-  UserMode,
 } from './types';
 
-const STORAGE_KEY = 'parkvision_zone_results_v1';
-
-function buildInitialZoneResults(): Record<string, AnalysisResult> {
-  const initial: Record<string, AnalysisResult> = {};
-
-  FACULTY_PARKING_ZONES.forEach((zone) => {
-    const bays: ParkingBay[] = DEMO_BAYS.map((bay, idx) => {
-      const occupied = zone.defaultOccupiedIndices.includes(idx);
-      return {
-        ...bay,
-        id: `${zone.id}-${bay.id}`,
-        status: occupied ? 'occupied' : 'available',
-        foregroundRatio: occupied ? 0.66 : 0.08,
-        edgeDensity: occupied ? 0.24 : 0.04,
-      };
-    });
-
-    const occupiedSpaces = bays.filter((b) => b.status === 'occupied').length;
-    const availableSpaces = bays.length - occupiedSpaces;
-    const imageUrl = generateSampleParkingLotDataUrl(bays);
-
-    initial[zone.id] = {
-      id: `DEMO-${zone.id.toUpperCase()}`,
-      timestamp: '10:15 AM',
-      imageName: `demo_${zone.id}.png`,
-      imageUrl,
-      sourceMode: 'simulated',
-      totalSpaces: bays.length,
-      occupiedSpaces,
-      availableSpaces,
-      occupancyRate: Number(((occupiedSpaces / bays.length) * 100).toFixed(1)),
-      processingTimeMs: 142,
-      bays,
-      notes: `Demonstration sample scene for ${zone.shortCode}.`,
-    };
-  });
-
-  return initial;
-}
-
 export function App() {
-  const [userMode, setUserMode] = useState<UserMode>('guest');
-  const [activePage, setActivePage] = useState<PageId>('overview');
+  const [activePage, setActivePage] = useState<PageId>('monitor');
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
 
-  const defaultZoneResults = useMemo(() => buildInitialZoneResults(), []);
+  const sampleImageUrl = useMemo(() => generateSampleParkingLotDataUrl(DEMO_BAYS), []);
 
-  const [zoneResults, setZoneResults] = useState<Record<string, AnalysisResult>>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        return { ...defaultZoneResults, ...(JSON.parse(saved) as Record<string, AnalysisResult>) };
-      }
-    } catch {
-      // Ignore storage errors and fall back to defaults
-    }
-    return defaultZoneResults;
-  });
-
-  useEffect(() => {
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
-        try {
-          setZoneResults({
-            ...defaultZoneResults,
-            ...(JSON.parse(e.newValue) as Record<string, AnalysisResult>),
-          });
-        } catch {
-          // Ignore malformed storage updates
-        }
-      }
+  const initialDemoResult: AnalysisResult = useMemo(() => {
+    const occupied = DEMO_BAYS.filter((b) => b.status === 'occupied').length;
+    const available = DEMO_BAYS.length - occupied;
+    return {
+      id: 'DEMO-01',
+      timestamp: '10:15 AM',
+      imageName: 'demo_lot_fixed_01.png',
+      imageUrl: sampleImageUrl,
+      sourceMode: 'simulated',
+      totalSpaces: DEMO_BAYS.length,
+      occupiedSpaces: occupied,
+      availableSpaces: available,
+      occupancyRate: Number(((occupied / DEMO_BAYS.length) * 100).toFixed(1)),
+      processingTimeMs: 142,
+      bays: DEMO_BAYS,
+      notes: 'Demonstration sample scene.',
     };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, [defaultZoneResults]);
+  }, [sampleImageUrl]);
 
-  const activeZone =
-    FACULTY_PARKING_ZONES.find((z) => z.name === settings.siteName) ?? FACULTY_PARKING_ZONES[0];
-  const latestResult = zoneResults[activeZone.id] ?? defaultZoneResults[FACULTY_PARKING_ZONES[0].id];
-
-  const [monitorImageUrl, setMonitorImageUrl] = useState<string | null>(null);
-  const [monitorImageName, setMonitorImageName] = useState<string>('');
-  const [monitorResult, setMonitorResult] = useState<AnalysisResult | null>(null);
+  const [latestResult, setLatestResult] = useState<AnalysisResult>(initialDemoResult);
+  const [monitorImageUrl, setMonitorImageUrl] = useState<string | null>(sampleImageUrl);
+  const [monitorImageName, setMonitorImageName] = useState<string>('demo_lot_fixed_01.png');
+  const [monitorResult, setMonitorResult] = useState<AnalysisResult | null>(initialDemoResult);
   const [processingStatus, setProcessingStatus] = useState<ProcessingStatus>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const [activityLog, setActivityLog] = useState<ActivityLogItem[]>(DEMO_ACTIVITY_LOG);
   const [history, setHistory] = useState<HistoricalRecord[]>(DEMO_HISTORICAL_RECORDS);
 
   const executeSimulation = async (imageUrl: string, imageName: string) => {
@@ -126,33 +63,14 @@ export function App() {
         settings.bayPrefix
       );
       setMonitorResult(result);
+      setLatestResult(result);
       setProcessingStatus('completed');
-
-      setZoneResults((prev) => {
-        const next = { ...prev, [activeZone.id]: result };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          // Ignore quota errors if uploaded image is large
-        }
-        return next;
-      });
-
-      const newActivity: ActivityLogItem = {
-        id: `act-${Date.now()}`,
-        timestamp: result.timestamp,
-        action: `Simulated Bay Analysis (${activeZone.shortCode})`,
-        imageName: result.imageName,
-        summary: `${result.occupiedSpaces} occupied, ${result.availableSpaces} available (${result.occupancyRate}%)`,
-        status: 'completed',
-      };
-      setActivityLog((prev) => [newActivity, ...prev.slice(0, 7)]);
 
       const newRecord: HistoricalRecord = {
         id: result.id,
         timestamp: `${new Date().toISOString().slice(0, 10)} ${result.timestamp}`,
         imageName: result.imageName,
-        cameraId: activeZone.cameraId,
+        cameraId: settings.cameraId,
         totalBays: result.totalSpaces,
         occupied: result.occupiedSpaces,
         available: result.availableSpaces,
@@ -180,9 +98,8 @@ export function App() {
   };
 
   const handleLoadSample = () => {
-    const sampleUrl = latestResult.imageUrl;
-    setMonitorImageUrl(sampleUrl);
-    setMonitorImageName(`sample_${activeZone.id}.png`);
+    setMonitorImageUrl(sampleImageUrl);
+    setMonitorImageName('demo_lot_fixed_01.png');
     setMonitorResult(null);
     setErrorMessage(null);
     setProcessingStatus('idle');
@@ -196,10 +113,6 @@ export function App() {
     setProcessingStatus('idle');
   };
 
-  if (userMode === 'guest') {
-    return <GuestPortal zoneResults={zoneResults} onSwitchMode={setUserMode} />;
-  }
-
   const processingImageUrl = monitorImageUrl ?? latestResult.imageUrl;
   const processingImageName = monitorImageUrl ? monitorImageName : latestResult.imageName;
   const processingBays = monitorResult?.bays ?? latestResult.bays;
@@ -209,22 +122,8 @@ export function App() {
       activePage={activePage}
       onNavigate={setActivePage}
       siteName={settings.siteName}
-      onChangeSiteName={(siteName) =>
-        setSettings((prev) => ({
-          ...prev,
-          siteName,
-        }))
-      }
-      onSwitchMode={setUserMode}
+      cameraId={settings.cameraId}
     >
-      {activePage === 'overview' && (
-        <Overview
-          latestResult={latestResult}
-          activityLog={activityLog}
-          onNavigate={setActivePage}
-        />
-      )}
-
       {activePage === 'monitor' && (
         <ParkingMonitor
           settings={settings}

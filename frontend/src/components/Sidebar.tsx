@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  LayoutDashboard,
   Camera,
   SlidersHorizontal,
   BarChart3,
@@ -18,10 +17,9 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS: { id: PageId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'monitor', label: 'Parking Monitor', icon: Camera },
   { id: 'processing', label: 'Image Processing', icon: SlidersHorizontal },
-  { id: 'reports', label: 'Analysis & Reports', icon: BarChart3 },
+  { id: 'reports', label: 'Evaluation & Reports', icon: BarChart3 },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -59,7 +57,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
             <div>
               <div className="text-sm font-semibold tracking-tight text-white">ParkVision</div>
-              <div className="text-[11px] text-slate-300">Occupancy Monitor</div>
+              <div className="text-[11px] text-slate-300">DIP Prototype</div>
             </div>
           </div>
           <button
@@ -75,7 +73,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Navigation links */}
         <nav className="flex-1 space-y-1 px-3 py-4" aria-label="Main navigation">
           <div className="px-2 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-            Operations
+            DIP Workspace
           </div>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;

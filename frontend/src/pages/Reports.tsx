@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Download, AlertTriangle, Search } from 'lucide-react';
-import { EVALUATION_METRICS, DEMO_HOURLY_OCCUPANCY } from '../data/demoData';
-import { OccupancyDistributionChart, OccupancyTrendChart } from '../components/OccupancyChart';
+import { EVALUATION_METRICS } from '../data/demoData';
+import { OccupancyDistributionChart } from '../components/OccupancyChart';
 import { StatCard } from '../components/StatCard';
 import type { AnalysisResult, HistoricalRecord } from '../types';
 
@@ -61,7 +61,7 @@ export const Reports: React.FC<ReportsProps> = ({ latestResult, history }) => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `parkvision_report_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `parkvision_evaluation_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -77,7 +77,7 @@ export const Reports: React.FC<ReportsProps> = ({ latestResult, history }) => {
           <span>
             <strong className="font-medium text-[#263238]">Evaluation Status:</strong>{' '}
             Classification metrics (Accuracy, Precision, Recall, F1) are placeholders pending
-            labelled ground-truth testing.
+            labelled ground-truth testing with the OpenCV pipeline.
           </span>
         </div>
 
@@ -115,34 +115,15 @@ export const Reports: React.FC<ReportsProps> = ({ latestResult, history }) => {
           badge="Placeholder"
         />
         <StatCard
-          label="Recorded Runs"
+          label="Recorded Test Runs"
           value={history.length}
           sublabel="Demo + current session runs"
           tone="neutral"
         />
       </div>
 
-      {/* Charts */}
+      {/* Distribution Chart + Classification Performance Metrics */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-lg border border-[#E2E8F0] bg-white p-4 lg:col-span-7">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-semibold text-[#263238]">
-                Hourly Occupancy Trend (Demonstration)
-              </h2>
-              <p className="text-xs text-[#718096]">
-                Occupied vs available bays across sample daytime intervals
-              </p>
-            </div>
-            <span className="rounded bg-[#F5F7F8] px-2 py-0.5 text-[10px] font-medium text-[#718096]">
-              Sample Data
-            </span>
-          </div>
-          <div className="mt-4">
-            <OccupancyTrendChart points={DEMO_HOURLY_OCCUPANCY} />
-          </div>
-        </div>
-
         <div className="rounded-lg border border-[#E2E8F0] bg-white p-4 lg:col-span-5">
           <div className="flex items-center justify-between">
             <div>
@@ -160,35 +141,34 @@ export const Reports: React.FC<ReportsProps> = ({ latestResult, history }) => {
             />
           </div>
         </div>
-      </div>
 
-      {/* Classification Performance Metrics (Placeholders) */}
-      <div className="rounded-lg border border-[#E2E8F0] bg-white p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-sm font-semibold text-[#263238]">
-              Classification Performance Metrics
-            </h2>
-            <p className="text-xs text-[#718096]">
-              Will be populated after running the OpenCV pipeline against manually labelled ground-truth images
-            </p>
-          </div>
-          <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
-            Pending Evaluation
-          </span>
-        </div>
-
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {EVALUATION_METRICS.map((metric) => (
-            <div
-              key={metric.id}
-              className="rounded-md border border-[#E2E8F0] bg-[#F5F7F8] p-3"
-            >
-              <div className="text-xs font-medium text-[#496579]">{metric.label}</div>
-              <div className="mt-1 text-base font-semibold text-[#263238]">{metric.value}</div>
-              <p className="mt-1 text-[11px] leading-snug text-[#718096]">{metric.description}</p>
+        <div className="rounded-lg border border-[#E2E8F0] bg-white p-4 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-[#263238]">
+                Classification Performance Metrics
+              </h2>
+              <p className="text-xs text-[#718096]">
+                Populated after running OpenCV classification against manually labelled test images
+              </p>
             </div>
-          ))}
+            <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+              Pending Evaluation
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {EVALUATION_METRICS.map((metric) => (
+              <div
+                key={metric.id}
+                className="rounded-md border border-[#E2E8F0] bg-[#F5F7F8] p-3"
+              >
+                <div className="text-xs font-medium text-[#496579]">{metric.label}</div>
+                <div className="mt-1 text-base font-semibold text-[#263238]">{metric.value}</div>
+                <p className="mt-1 text-[11px] leading-snug text-[#718096]">{metric.description}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -196,9 +176,9 @@ export const Reports: React.FC<ReportsProps> = ({ latestResult, history }) => {
       <div className="rounded-lg border border-[#E2E8F0] bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 py-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#263238]">Historical Analysis Log</h2>
+            <h2 className="text-sm font-semibold text-[#263238]">Test Run Log</h2>
             <p className="text-xs text-[#718096]">
-              Combined demonstration dataset and current-session simulated runs
+              Demonstration baseline and current-session simulated runs
             </p>
           </div>
 
